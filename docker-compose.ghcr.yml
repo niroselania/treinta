@@ -1,0 +1,18 @@
+# Alternativa para Portainer: usa la imagen publicada en GitHub (ghcr.io)
+# por la acción de .github/workflows/docker.yml.
+# Reemplazá TU_USUARIO por tu usuario u organización de GitHub (en minúsculas).
+services:
+  caja-ventas:
+    image: ghcr.io/TU_USUARIO/caja-ventas:latest
+    container_name: caja-ventas
+    restart: unless-stopped
+    ports:
+      - "8080:3000"
+    environment:
+      TZ: America/Argentina/Buenos_Aires
+      SEED_DEMO: "true"
+    volumes:
+      - caja-datos:/data
+
+volumes:
+  caja-datos:

@@ -1,0 +1,17 @@
+services:
+  caja-ventas:
+    build: .
+    image: caja-ventas:latest
+    container_name: caja-ventas
+    restart: unless-stopped
+    ports:
+      - "8080:3000"
+    environment:
+      TZ: America/Argentina/Buenos_Aires
+      # Poner en "false" para arrancar con la base vacía (sin productos de ejemplo)
+      SEED_DEMO: "true"
+    volumes:
+      - caja-datos:/data
+
+volumes:
+  caja-datos:
