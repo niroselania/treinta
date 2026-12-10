@@ -4,7 +4,8 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install --no-audit --no-fund
 COPY . .
-RUN npm run build
+# Solo empaqueta los archivos que usa la app (ignora archivos viejos que hayan quedado)
+RUN npm run build:docker
 
 # --- Etapa 2: servidor (API + base de datos SQLite + interfaz) ---
 FROM node:24-alpine
