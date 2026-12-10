@@ -10,17 +10,29 @@ computadora, tablet o celular que abra la app ve la misma información.
 
 ## Funciones
 
-- **Vender**: buscar productos, ticket con cantidades, descuento %, forma de pago
-  (efectivo, transferencia, tarjeta, fiado) y vuelto. El servidor controla el stock y lo descuenta al cobrar.
-- **Inventario**: alta, edición y baja de productos, entradas de mercadería, alertas de stock bajo.
-- **Caja y gastos**: cierre del día por forma de pago, gastos por categoría, movimientos, anulación de ventas (devuelve el stock).
-- **Fiados**: saldo por cliente y registro de pagos (no deja cobrar más que lo adeudado).
+- **Vender** (pantalla principal): grilla de productos con foto, precio y disponibles, filtro por categoría,
+  búsqueda, orden (nombre, precio, stock, más vendidos) y canasta a la derecha.
+  - **Lector de código de barras**: escaneá en cualquier momento y el producto se suma a la canasta.
+  - **Nueva venta libre**: cobrar un monto que no está en el inventario.
+  - **Nuevo gasto** y **Abrir / Cerrar caja** (arqueo con efectivo esperado vs. contado).
+  - Cobro con efectivo (con vuelto), transferencia, tarjeta o fiado, descuento % y comprobante para imprimir.
+- **Balance**: ingresos, egresos y resultado por día, semana, mes o año; anular ventas, reimprimir comprobantes, cierres de caja.
+- **Estadísticas**: ventas por día/mes, ticket promedio, ganancia, productos más vendidos, formas de pago y gastos por categoría.
+- **Inventario**: productos con foto, categoría, código de barras, costo, precio, ganancia y aviso de stock bajo; entradas de mercadería.
+- **Clientes**: saldo de fiados, registro de pagos y recordatorio por WhatsApp.
+- **Proveedores**: contactos y lo pagado a cada uno (asociado a los gastos).
+- **Configuraciones**: nombre del negocio y descarga de copia de seguridad.
 - Las pantallas se actualizan solas cada 15 segundos para ver lo que cargan otros equipos.
 
 ## Base de datos
 
-Tablas: `products`, `sales`, `sale_lines`, `expenses`, `payments` y `stock_moves`
-(historial de cada movimiento de stock: venta, entrada, ajuste, anulación).
+Todo se guarda en el servidor, en el volumen `/data`:
+
+- `caja.db`: base SQLite con las tablas `products`, `sales`, `sale_lines`, `expenses`, `payments`,
+  `stock_moves`, `cash_sessions`, `customers`, `suppliers` y `settings`.
+- `imagenes/`: las fotos de los productos (se achican a 480 px antes de subirlas).
+
+Si ya tenías una versión anterior instalada, la base se actualiza sola al arrancar y no se pierde nada.
 Los productos eliminados se ocultan pero no se borran, para no perder el historial de ventas.
 
 Con la base vacía, el primer arranque carga 12 productos de ejemplo. Para arrancar sin ellos,
@@ -73,16 +85,18 @@ Para actualizar después de un `git push`: abrí el stack → **Pull and redeplo
 
 ### Puerto y proxy inverso
 
-En el compose, cambiá `"8080:3000"` por el puerto que quieras. Con Nginx Proxy Manager o Traefik,
+En el compose, cambiá **solo el número de la izquierda** de `"8080:3000"` (el de la derecha siempre es 3000).
+Evitá puertos que los navegadores bloquean, como 6000, 6665-6669 o 5060: usá por ejemplo 8080, 8085, 3080 o 9000. Con Nginx Proxy Manager o Traefik,
 apuntá al puerto 3000 del contenedor.
 
 ## Copias de seguridad
 
-La base es el archivo `caja.db` dentro del volumen `caja-datos`. Para sacar una copia:
+Lo más simple: **Configuraciones → Descargar copia** (baja la base completa en un archivo `.db`).
+Las fotos no van en esa copia; para guardar todo, copiá el volumen completo:
 
 ```bash
 docker run --rm -v caja-ventas_caja-datos:/data -v "$PWD":/backup alpine \
-  sh -c "cp /data/caja.db* /backup/"
+  sh -c "tar czf /backup/caja-datos.tgz -C /data ."
 ```
 
 (El nombre del volumen puede variar según el nombre del stack: revisalo en Portainer → **Volumes**.)
@@ -95,10 +109,16 @@ Publicala solo en tu red local o VPN, o detrás de un proxy con autenticación.
 ## Estructura
 
 ```
-server/server.mjs        API y base de datos SQLite
-src/pages/home.tsx       pantallas (Vender, Inventario, Caja, Fiados)
-src/lib/pos-data.ts      tipos y llamadas a la API
-Dockerfile               compila la interfaz y arma el contenedor del servidor
-docker-compose.yml       stack para Portainer (compila desde el código, con volumen de datos)
-docker-compose.ghcr.yml  stack para Portainer (usa la imagen de ghcr.io)
+server/server.mjs          API, base de datos SQLite y fotos
+src/pages/vender.tsx       pantalla de venta, canasta, cobro y comprobante
+src/pages/balance.tsx      balance, gastos, cobros y cierres de caja
+src/pages/estadisticas.tsx estadísticas
+src/pages/inventario.tsx   productos, fotos y entradas de mercadería
+src/pages/clientes.tsx     clientes y fiados
+src/pages/proveedores.tsx  proveedores
+src/pages/configuracion.tsx datos del negocio y copia de seguridad
+src/lib/pos-data.ts        tipos y llamadas a la API
+Dockerfile                 compila la interfaz y arma el contenedor del servidor
+docker-compose.yml         stack para Portainer (compila desde el código, con volumen de datos)
+docker-compose.ghcr.yml    stack para Portainer (usa la imagen de ghcr.io)
 ```

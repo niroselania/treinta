@@ -45,14 +45,14 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(1 0 0);
+  --background: oklch(0.985 0.002 90);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(.47 .16 265);
-  --primary-foreground: oklch(.99 0 0);
+  --primary: oklch(0.86 0.17 88);
+  --primary-foreground: oklch(0.2 0.02 70);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
@@ -64,21 +64,21 @@
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --control-border: oklch(0.556 0 0);
-  --ring: oklch(.47 .16 265);
+  --ring: oklch(0.3 0.02 260);
   --radius: 0.75rem;
-  --chart-1: oklch(.47 .16 265);
+  --chart-1: oklch(0.78 0.16 80);
   --chart-2: oklch(0.6 0.1 184.704);
   --chart-3: oklch(0.58 0.14 245);
   --chart-4: oklch(0.62 0.12 84.429);
   --chart-5: oklch(0.6 0.15 0);
-  --sidebar: oklch(0.985 0 0);
+  --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(.47 .16 265);
-  --sidebar-primary-foreground: oklch(.99 0 0);
+  --sidebar-primary: oklch(0.86 0.17 88);
+  --sidebar-primary-foreground: oklch(0.2 0.02 70);
   --sidebar-accent: oklch(0.97 0 0);
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(.47 .16 265);
+  --sidebar-ring: oklch(0.3 0.02 260);
 }
 
 body {
@@ -280,4 +280,9 @@ body {
   [data-slot="select-item"]:focus {
     outline-color: Highlight;
   }
+}
+@media print {
+  body * { visibility: hidden; }
+  #ticket-imprimible, #ticket-imprimible * { visibility: visible; }
+  #ticket-imprimible { position: absolute; left: 0; top: 0; width: 72mm; }
 }
