@@ -5,7 +5,7 @@ services:
     container_name: caja-ventas
     restart: unless-stopped
     ports:
-      - "8080:3000"
+      - "8100:3000"
     environment:
       TZ: America/Argentina/Buenos_Aires
       # Poner en "false" para arrancar con la base vacía (sin productos de ejemplo)
